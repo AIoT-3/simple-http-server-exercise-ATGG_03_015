@@ -27,43 +27,84 @@ public class HttpRequestImpl implements HttpRequest {
     */
 
     private final Socket client;
+    private final Map<String, String> headerMap = new HashMap<>();
+    private final Map<String, String> parameterMap = new HashMap<>();
+    private final Map<String, Object> attributeMap = new HashMap<>();
 
     public HttpRequestImpl(Socket client) {
+        if (Objects.isNull(client)){
+            throw new IllegalArgumentException("client가 null입니다.");
+        }
         this.client = client;
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));
+            String requestLine = reader.readLine();
+            if (Objects.isNull(requestLine) || requestLine.isEmpty()) {
+                throw new IllegalArgumentException("Request가 비어있습니다.");
+            }
+
+            String[] firstLineParts = requestLine.split(" ");
+            headerMap.put("method", firstLineParts[0]);
+            headerMap.put("protocol", firstLineParts[2]);
+
+            String[] uriParts = firstLineParts[1].split("\\?", 2);
+            headerMap.put("uri", uriParts[0]);
+
+            if (uriParts.length > 1) {
+                String[] params = uriParts[1].split("&");
+                for (String param : params) {
+                    String[] keyValue = param.split("=", 2);
+                    if (keyValue.length == 2) {
+                        parameterMap.put(keyValue[0], keyValue[1]);
+                    }
+                }
+            }
+
+            String line;
+            while (Objects.nonNull(line = reader.readLine()) && !line.isEmpty()) {
+                String[] headerParts = line.split(": ");
+                if (headerParts.length == 2) {
+                    headerMap.put(headerParts[0], headerParts[1]);
+                }
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public String getMethod() {
-        return null;
+        return headerMap.get("method");
     }
 
     @Override
     public String getParameter(String name) {
-        return null;
+        return parameterMap.get(name);
     }
 
     @Override
     public Map<String, String> getParameterMap() {
-        return null;
+        return parameterMap;
     }
 
     @Override
     public String getHeader(String name) {
-        return null;
+        return headerMap.get(name);
     }
 
     @Override
     public void setAttribute(String name, Object o) {
-
+        attributeMap.put(name, o);
     }
 
     @Override
     public Object getAttribute(String name) {
-        return null;
+        return attributeMap.get(name);
     }
 
     @Override
     public String getRequestURI() {
-        return null;
+        return headerMap.get("uri");
     }
 }

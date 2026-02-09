@@ -14,6 +14,7 @@ package com.nhnacademy.http.util;
 
 import java.io.*;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.security.cert.CRL;
 import java.util.Objects;
 
@@ -83,7 +84,7 @@ public class ResponseUtils {
 
         StringBuilder responseBody = new StringBuilder();
         try(InputStream inputStream = ResponseUtils.class.getResourceAsStream(filePath);
-            BufferedReader reader =  new BufferedReader(new InputStreamReader(inputStream,"UTF-8"))){
+            BufferedReader reader =  new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))){
             while(true) {
                 String line = reader.readLine();
                 if(Objects.isNull(line)){
