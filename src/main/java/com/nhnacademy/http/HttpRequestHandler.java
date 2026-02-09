@@ -51,7 +51,7 @@ public class HttpRequestHandler implements Runnable {
                 requestBuilder.append(line).append(CRLF);
             }
 
-            String responseBody = "<html><body><h1>hello 실습2</h1></body></html>";
+            String responseBody = "<html><body><h1>hello java</h1></body></html>";
 
             StringBuilder responseHeader = new StringBuilder();
             responseHeader
