@@ -45,5 +45,24 @@ public class HttpJob implements Executable {
         //<html><body><h1>thread-2:hello java</h1></body>
         //....
 
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));
+             BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(client.getOutputStream()))
+        ) {
+            String line = reader.readLine();
+            log.info("Request Line: {}", line);
+
+            String threadName = Thread.currentThread().getName();
+            String body = "<html><body><h1>" + threadName + ": hello java</h1></body></html>";
+
+            writer.write("HTTP/1.1 200 OK" + CRLF);
+            writer.write("Content-Type: text/html; charset=UTF-8" + CRLF);
+            writer.write("Content-Length: " + body.getBytes().length + CRLF);
+            writer.write(CRLF);
+            writer.write(body);
+            writer.flush();
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
