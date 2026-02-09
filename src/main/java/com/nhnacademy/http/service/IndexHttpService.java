@@ -30,15 +30,26 @@ public class IndexHttpService implements HttpService{
     public void doGet(HttpRequest httpRequest, HttpResponse httpResponse) {
 
         //Body-설정
-        String responseBody = null;
-        
+        String responseBody;
+        try {
+            responseBody = ResponseUtils.tryGetBodyFromFile("/index.html");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
         //Header-설정
-        String responseHeader = null;
+        String responseHeader = ResponseUtils.createResponseHeader(
+                200,
+                httpResponse.getCharacterEncoding(),
+                responseBody.length()
+        );
 
 
         //PrintWriter 응답
-        try(PrintWriter bufferedWriter = null){
-
+        try(PrintWriter bufferedWriter = httpResponse.getWriter()){
+            bufferedWriter.write(responseHeader);
+            bufferedWriter.write(responseBody);
+            bufferedWriter.flush();
 
         } catch (Exception e) {
             throw new RuntimeException(e);
