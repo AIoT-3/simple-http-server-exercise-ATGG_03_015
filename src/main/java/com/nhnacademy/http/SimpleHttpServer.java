@@ -91,7 +91,7 @@ public class SimpleHttpServer {
                 responseBody.append("<html>");
                 //html tag를 추가하세요.
                 responseBody.append("<body>");
-                responseBody.append("<h1>hello hava</h1>");
+                responseBody.append("<h1>hello java</h1>");
                 responseBody.append("</body>");
                 responseBody.append("</html>");
 
