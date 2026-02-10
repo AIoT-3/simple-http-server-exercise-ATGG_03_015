@@ -16,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.net.Socket;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -27,10 +29,10 @@ public class HttpRequestImpl implements HttpRequest {
 
     private final Map<String,Object> headerMap = new HashMap<>();
     private final Map<String,Object> attributeMap = new HashMap<>();
-    private final static String KEY_HTTP_METHOD = "HTTP-METHOD";
-    private final static String KEY_QUERY_PARAM_MAP = "HTTP-QUERY-PARAM-MAP";
-    private final static String KEY_REQUEST_PATH="HTTP-REQUEST-PATH";
-    private final static String HEADER_DELIMER=":";
+    private static final String KEY_HTTP_METHOD = "HTTP-METHOD";
+    private static final String KEY_QUERY_PARAM_MAP = "HTTP-QUERY-PARAM-MAP";
+    private static final String KEY_REQUEST_PATH="HTTP-REQUEST-PATH";
+    private static final String HEADER_DELIMER=":";
 
     public HttpRequestImpl(Socket socket) {
         this.client = socket;
@@ -48,10 +50,22 @@ public class HttpRequestImpl implements HttpRequest {
 
                 if (isFirstLine(line)) {
                     parseHttpRequestInfo(line);
-                }else if (isEndLine(line)){
+                } else if (isEndLine(line)) {
                     break;
                 }else{
                     parseHeader(line);
+                }
+            }
+
+            if (getMethod().equalsIgnoreCase("POST")) {
+                String contentLengthHeader = getHeader("Content-Length");
+                if (Objects.nonNull(contentLengthHeader) && !contentLengthHeader.equals("null")) {
+                    int contentLength = Integer.parseInt(contentLengthHeader);
+                    char[] buffer = new char[contentLength];
+                    int readCount = bufferedReader.read(buffer, 0, contentLength);
+                    if (readCount > 0) {
+                        parseBody(new String(buffer, 0, readCount));
+                    }
                 }
             }
         } catch (IOException ex) {
@@ -94,14 +108,11 @@ public class HttpRequestImpl implements HttpRequest {
         if(Objects.isNull(line)){
             return false;
         }
-        if( line.toUpperCase().indexOf("GET") > -1 || line.toUpperCase().indexOf("POST") > -1 ){
-            return true;
-        }
-        return false;
+        return line.toUpperCase().contains("GET") || line.toUpperCase().contains("POST");
     }
 
-    private boolean isEndLine(String s){
-        return Objects.isNull(s) || s.equals("") ? true : false;
+    private boolean isEndLine(String s) {
+        return Objects.isNull(s) || s.isEmpty();
     }
 
     private void parseHeader(String s){
@@ -109,9 +120,26 @@ public class HttpRequestImpl implements HttpRequest {
         String key = hStr[0].trim();
         String value = hStr[1].trim();
 
-        if(Objects.nonNull(key) && key.length()>0) {
+        if (value.contains(";")) {
+            String[] values = value.split(";");
+            value = values[0].trim();
+            String[] parts = values[1].split("=");
+            if (parts.length == 2) {
+                String charsetKey = parts[0].trim();
+                String charsetValue = parts[1].trim();
+                headerMap.put(charsetKey, charsetValue);
+            }
+        }
+
+        if(!key.isEmpty()) {
             headerMap.put(key, value);
         }
+    }
+
+    private void parseBody(String s) {
+        Map<String, String> parameterMap = getParameterMap();
+        String[] attr = s.split("&");
+        parseParameter(attr, "=", parameterMap);
     }
 
     private void parseHttpRequestInfo(String s) {
@@ -134,14 +162,9 @@ public class HttpRequestImpl implements HttpRequest {
 
             String queryString = arr[1].substring(questionIndex + 1, arr[1].length());
 
-            if (Objects.nonNull(queryString) && !httpRequestPath.equals(queryString) ) {
-                String qarr[] = queryString.split("&");
-                for (String q : qarr) {
-                    String key = q.split("=")[0];
-                    String value = q.split("=")[1];
-                    log.debug("key:{},value={}", key, value);
-                    queryMap.put(key.trim(), value.trim());
-                }
+            if (!httpRequestPath.equals(queryString)) {
+                String[] qarr = queryString.split("&");
+                parseParameter(qarr, "=", queryMap);
             }
 
             //path 설정
@@ -152,4 +175,14 @@ public class HttpRequestImpl implements HttpRequest {
         }
     }
 
+    private void parseParameter(String[] parts, String delimiter, Map<String, String> map) {
+        for (String part : parts) {
+            String[] keyValue = part.split(delimiter);
+            if (keyValue.length == 2) {
+                String key = URLDecoder.decode(keyValue[0].trim(), StandardCharsets.UTF_8);
+                String value = URLDecoder.decode(keyValue[1].trim(), StandardCharsets.UTF_8);
+                map.put(key, value);
+            }
+        }
+    }
 }

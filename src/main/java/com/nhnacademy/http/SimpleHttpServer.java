@@ -16,10 +16,7 @@ import com.nhnacademy.http.channel.HttpJob;
 import com.nhnacademy.http.channel.RequestChannel;
 import com.nhnacademy.http.context.Context;
 import com.nhnacademy.http.context.ContextHolder;
-import com.nhnacademy.http.service.IndexHttpService;
-import com.nhnacademy.http.service.InfoHttpService;
-import com.nhnacademy.http.service.MethodNotAllowedService;
-import com.nhnacademy.http.service.NotFoundHttpService;
+import com.nhnacademy.http.service.*;
 import com.nhnacademy.http.util.CounterUtils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -59,6 +56,7 @@ public class SimpleHttpServer {
         Context context = ContextHolder.getApplicationContext();
         context.setAttribute("/index.html", new IndexHttpService());
         context.setAttribute("/info.html", new InfoHttpService());
+        context.setAttribute("/register.html", new RegisterHttpService());
         context.setAttribute("/404.html", new NotFoundHttpService());
         context.setAttribute("/405.html", new MethodNotAllowedService());
 

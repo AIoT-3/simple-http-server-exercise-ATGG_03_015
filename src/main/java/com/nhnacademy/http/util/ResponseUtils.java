@@ -24,6 +24,7 @@ public class ResponseUtils {
 
     public enum HttpStatus{
         OK(200,"OK"),
+        MOVED_PERMANENTLY(301,"Moved Permanently"),
         NOT_FOUND(404, "Not Found"),
         UNKNOWN(-1, "Unknown Status"),
         METHOD_NOT_ALLOWED(405,"Method Not Allowed");
@@ -132,4 +133,10 @@ public class ResponseUtils {
         return responseHeader.toString();
     }
 
+    public static String createRedirectResponseHeader(String location){
+        StringBuilder responseHeader = new StringBuilder();
+        responseHeader.append(String.format("HTTP/1.1 %d %s%s", HttpStatus.MOVED_PERMANENTLY.getCode(), HttpStatus.MOVED_PERMANENTLY.getDesription(), CRLF));
+        responseHeader.append(String.format("Location: %s%s", location, CRLF));
+        return responseHeader.toString();
+    }
 }
