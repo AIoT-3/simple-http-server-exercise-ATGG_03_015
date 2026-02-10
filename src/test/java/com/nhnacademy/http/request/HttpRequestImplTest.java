@@ -104,7 +104,7 @@ class HttpRequestImplTest {
     void getRequestURI() {
         String uri = request.getRequestURI();
         log.debug("uri:{}", uri);
-        Assertions.assertTrue(uri.contains("index.html"));
+        Assertions.assertTrue(uri.contains("register.html"));
     }
 
 }
